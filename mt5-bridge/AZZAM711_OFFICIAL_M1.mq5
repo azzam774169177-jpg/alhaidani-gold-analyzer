@@ -4,7 +4,7 @@
 //| Live trading is guarded by account, server, symbol and risk inputs|
 //+------------------------------------------------------------------+
 #property strict
-#property version   "1.20"
+#property version   "1.21"
 #property description "AZZAM711 official XAUUSD M1-only receiver"
 
 #include <Trade/Trade.mqh>
@@ -21,7 +21,7 @@ input int    MaxSpreadPoints = 100;
 input int    MaxDeviationPoints = 30;
 input ulong  MagicNumber = 7112026;
 input bool   EnableLiveTrading = false;         // Safety lock: enable only after controlled verification
-input double DirectProtectionPriceDistance = 10.0; // XAUUSD quote-price units
+input double DirectProtectionPriceDistance = 10.0; // $10.00 XAUUSD price movement
 input bool   OnePositionAtATime = false; // Multiple AZZAM711 positions are allowed
 
 string last_status = "";
@@ -181,8 +181,20 @@ void ProcessManagementCommand(const string action,const double price,const strin
    }
 
    int attempted=0,updated=0;
-   if(action=="CLOSE_POSITION")
+   if(action=="CLOSE_POSITION" || action=="CLOSE_ALL" || action=="CANCEL_ALL")
    {
+      bool close_all=(action=="CLOSE_ALL" || action=="CANCEL_ALL");
+      if(close_all)
+      {
+         for(int i=PositionsTotal()-1;i>=0;i--)
+         {
+            ulong ticket=PositionGetTicket(i);
+            if(ticket==0 || PositionGetString(POSITION_SYMBOL)!=TradeSymbol) continue;
+            attempted++;
+            if(trade.PositionClose(ticket) && (trade.ResultRetcode()==TRADE_RETCODE_DONE || trade.ResultRetcode()==TRADE_RETCODE_DONE_PARTIAL)) updated++;
+         }
+      }
+      else
       if(latest_ticket>0)
       {
          attempted=1;
@@ -191,7 +203,9 @@ void ProcessManagementCommand(const string action,const double price,const strin
              trade.ResultRetcode()==TRADE_RETCODE_DONE_PARTIAL)) updated=1;
       }
    }
-   else if(action=="CANCEL_PENDING")
+      if(action=="CANCEL_ALL") { /* pending orders are deleted below */ }
+   }
+   if(action=="CANCEL_PENDING" || action=="CANCEL_ALL")
    {
       for(int i=OrdersTotal()-1;i>=0;i--)
       {
@@ -266,7 +280,7 @@ void ProcessQueue()
 
    if(action=="SET_SL" || action=="SET_TP" || action=="SET_SL_ALL" || action=="SET_TP_ALL" ||
       action=="MOVE_SL_TO_ENTRY" || action=="MOVE_SL" || action=="LOCK_PROFIT" ||
-      action=="CLOSE_POSITION" || action=="CANCEL_PENDING")
+      action=="CLOSE_POSITION" || action=="CLOSE_ALL" || action=="CANCEL_ALL" || action=="CANCEL_PENDING")
    {
       double requested=JsonNumber(command,"price");
       if((action=="SET_SL" || action=="SET_TP" || action=="SET_SL_ALL" || action=="SET_TP_ALL" ||
