@@ -191,11 +191,12 @@ void ProcessManagementCommand(const string action,const double price,const strin
             ulong ticket=PositionGetTicket(i);
             if(ticket==0 || PositionGetString(POSITION_SYMBOL)!=TradeSymbol) continue;
             attempted++;
-            if(trade.PositionClose(ticket) && (trade.ResultRetcode()==TRADE_RETCODE_DONE || trade.ResultRetcode()==TRADE_RETCODE_DONE_PARTIAL)) updated++;
+            if(trade.PositionClose(ticket) &&
+               (trade.ResultRetcode()==TRADE_RETCODE_DONE ||
+                trade.ResultRetcode()==TRADE_RETCODE_DONE_PARTIAL)) updated++;
          }
       }
-      else
-      if(latest_ticket>0)
+      else if(latest_ticket>0)
       {
          attempted=1;
          if(trade.PositionClose(latest_ticket) &&
@@ -203,8 +204,7 @@ void ProcessManagementCommand(const string action,const double price,const strin
              trade.ResultRetcode()==TRADE_RETCODE_DONE_PARTIAL)) updated=1;
       }
    }
-      if(action=="CANCEL_ALL") { /* pending orders are deleted below */ }
-   }
+
    if(action=="CANCEL_PENDING" || action=="CANCEL_ALL")
    {
       for(int i=OrdersTotal()-1;i>=0;i--)
@@ -221,7 +221,10 @@ void ProcessManagementCommand(const string action,const double price,const strin
          }
       }
    }
-   else
+
+   if(action=="SET_SL" || action=="SET_TP" || action=="SET_SL_ALL" ||
+      action=="SET_TP_ALL" || action=="MOVE_SL_TO_ENTRY" ||
+      action=="MOVE_SL" || action=="LOCK_PROFIT")
    {
       bool all_positions=(action=="SET_SL_ALL" || action=="SET_TP_ALL");
       bool set_stop=(action=="MOVE_SL_TO_ENTRY" || action=="MOVE_SL" ||
@@ -231,7 +234,6 @@ void ProcessManagementCommand(const string action,const double price,const strin
          ulong ticket=PositionGetTicket(i);
          if(ticket==0 || PositionGetString(POSITION_SYMBOL)!=TradeSymbol) continue;
          if(!all_positions && (latest_ticket==0 || ticket!=latest_ticket)) continue;
-
          double requested=price;
          if(action=="MOVE_SL_TO_ENTRY")
             requested=PositionGetDouble(POSITION_PRICE_OPEN);
