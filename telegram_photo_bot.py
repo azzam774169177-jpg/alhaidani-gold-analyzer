@@ -293,6 +293,12 @@ def parse_titans_command(text_message: str):
 
     if compact == "خروج مباشر":
         return {"action": "CLOSE_POSITION", "symbol": "XAUUSD"}
+    if compact in ("🚫 إلغاء جميع الأوامر المعلقة:", "🚫 إلغاء جميع الأوامر المعلقة", "إلغاء جميع الأوامر المعلقة:", "إلغاء جميع الأوامر المعلقة"):
+        return {"action": "CANCEL_PENDING", "symbol": "XAUUSD"}
+    if compact in ("🎯 أغلاق جميع الصفقات✅", "🎯 إغلاق جميع الصفقات✅", "أغلاق جميع الصفقات", "إغلاق جميع الصفقات"):
+        return {"action": "CLOSE_ALL", "symbol": "XAUUSD"}
+    if compact in ("🚫 الغاء جميع الصفقات🤝🏻", "🚫 إلغاء جميع الصفقات🤝🏻", "الغاء جميع الصفقات", "إلغاء جميع الصفقات"):
+        return {"action": "CANCEL_ALL", "symbol": "XAUUSD"}
     if compact in ("إلغاء الصفقة", "الغاء الصفقة"):
         return {"action": "CANCEL_PENDING", "symbol": "XAUUSD"}
 
