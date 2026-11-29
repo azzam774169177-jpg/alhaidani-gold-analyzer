@@ -51,7 +51,7 @@ def enqueue_command(command: dict) -> None:
         raise ValueError("Missing Telegram message identity")
     action = command.get("action")
     allowed = {"OPEN", "OPEN_DIRECT", "MOVE_SL_TO_ENTRY", "MOVE_SL", "LOCK_PROFIT",
-               "CLOSE_POSITION", "CANCEL_PENDING", "SET_SL", "SET_TP",
+               "CLOSE_POSITION", "CLOSE_ALL", "CANCEL_ALL", "CANCEL_PENDING", "SET_SL", "SET_TP",
                "SET_SL_ALL", "SET_TP_ALL"}
     if action not in allowed or command.get("symbol") != "XAUUSD":
         raise ValueError("Unsupported bridge command")
