@@ -4,41 +4,15 @@
   "data_source": "GC=F - Yahoo Finance COMEX gold futures indicative quote (not broker feed)",
   "timeframe": "M15/H1/H4",
   "signal": "WAIT",
-  "reason": "تعارض أو عدم اكتمال توافق H1 وM15؛ لا توجد إشارة مؤكدة.",
+  "reason": "آخر شمعة M15 غير حديثة (2240 ثانية)",
   "price": 0,
   "entry": null,
   "stop_loss": null,
   "take_profit_1": null,
   "take_profit_2": null,
   "take_profit_3": null,
-  "candle_time": "2026-11-30T20:45:00+00:00",
-  "updated_utc": "2026-11-30T21:11:44.899993+00:00",
+  "candle_time": "2026-11-30T22:22:21.632463+00:00",
+  "updated_utc": "2026-11-30T22:22:21.632463+00:00",
   "execution_mode": "SIGNALS_ONLY",
-  "notice": "لا يتم فتح صفقات آلياً. السعر استرشادي لعقود COMEX GC=F وليس سعراً تنفيذياً من وسيطك.",
-  "timeframes": {
-    "M15": {
-      "trend": "SELL",
-      "price": 3651.60009765625,
-      "ema20": 3658.7725815658296,
-      "ema50": 3664.2659976541063,
-      "rsi14": 41.66938680156929,
-      "candle_time": "2026-11-30T20:45:00+00:00"
-    },
-    "H1": {
-      "trend": "NEUTRAL",
-      "price": 3651.60009765625,
-      "ema20": 3663.468714418449,
-      "ema50": 3640.9911228271253,
-      "rsi14": 47.81755227769064,
-      "candle_time": "2026-11-30T21:00:00+00:00"
-    },
-    "H4": {
-      "trend": "NEUTRAL",
-      "price": 3656.39990234375,
-      "ema20": 3637.6474019994453,
-      "ema50": 3675.2467019331602,
-      "rsi14": 53.09926244856841,
-      "candle_time": "2026-11-30T20:00:00+00:00"
-    }
-  }
+  "notice": "لا يتم فتح صفقات آلياً. السعر استرشادي لعقود COMEX GC=F وليس سعراً تنفيذياً من وسيطك."
 }
