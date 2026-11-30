@@ -3,34 +3,52 @@
   "market_proxy": "GC=F",
   "data_source": "GC=F - Yahoo Finance COMEX gold futures indicative quote (not broker feed)",
   "timeframe": "M15/H1/H4",
-  "signal": "WAIT",
-  "reason": "تعارض أو عدم اكتمال توافق H1 وM15؛ لا توجد إشارة مؤكدة.",
-  "price": 0,
-  "entry": null,
-  "stop_loss": null,
-  "take_profit_1": null,
-  "take_profit_2": null,
-  "take_profit_3": null,
-  "candle_time": "2026-11-30T09:30:00+00:00",
-  "updated_utc": "2026-11-30T09:53:05.235734+00:00",
-  "execution_mode": "SIGNALS_ONLY",
-  "notice": "لا يتم فتح صفقات آلياً. السعر استرشادي لعقود COMEX GC=F وليس سعراً تنفيذياً من وسيطك.",
+  "signal": "BUY",
+  "reason": "تأكيد انعكاس مبكر: توافق H1 وM15 مع كسر بنية M15، وزخم ومسافة سعرية مقبولان.",
+  "price": 3688.7,
+  "entry": 3688.7,
+  "stop_loss": 3673.44,
+  "take_profit_1": 3703.96,
+  "take_profit_2": 3719.23,
+  "take_profit_3": 3734.49,
+  "atr_14": 6.63,
+  "support_20": 3674.1,
+  "resistance_20": 3701.3,
+  "rsi14_m15": 53.99,
+  "ema20_extension_atr": 0.61,
+  "quality_score": 75,
+  "quality_components": {
+    "توافق الاتجاهات": 20,
+    "زخم RSI": 10,
+    "عدم مطاردة السعر": 15,
+    "البنية السعرية": 15,
+    "المساحة إلى المستوى المقابل": 15,
+    "رصد سحب السيولة المتوافق": 0
+  },
+  "liquidity_sweep": {
+    "bullish_sweep": false,
+    "bearish_sweep": false,
+    "swept_low": null,
+    "swept_high": null,
+    "note": "رصد ذيل كاسر عاد وأغلق داخل البنية؛ إشارة مساعدة وليست إثباتاً لنية صانع السوق."
+  },
+  "signal_mode": "REVERSAL_CONFIRMED",
   "timeframes": {
     "M15": {
-      "trend": "NEUTRAL",
-      "price": 3682.0,
-      "ema20": 3685.200615353026,
-      "ema50": 3677.401197124677,
-      "rsi14": 46.914411606129505,
-      "candle_time": "2026-11-30T09:30:00+00:00"
+      "trend": "BUY",
+      "price": 3688.699951171875,
+      "ema20": 3684.6602969742007,
+      "ema50": 3678.5152701032625,
+      "rsi14": 53.99289105322563,
+      "candle_time": "2026-11-30T10:45:00+00:00"
     },
     "H1": {
       "trend": "BUY",
-      "price": 3680.800048828125,
-      "ema20": 3660.6710021950553,
-      "ema50": 3625.30327674687,
-      "rsi14": 59.94387090071496,
-      "candle_time": "2026-11-30T09:00:00+00:00"
+      "price": 3688.699951171875,
+      "ema20": 3664.9025659798244,
+      "ema50": 3629.8050623890513,
+      "rsi14": 61.64865367433327,
+      "candle_time": "2026-11-30T11:00:00+00:00"
     },
     "H4": {
       "trend": "NEUTRAL",
@@ -39,6 +57,41 @@
       "ema50": 3676.310335066056,
       "rsi14": 57.31319528696571,
       "candle_time": "2026-11-30T08:00:00+00:00"
+    },
+    "anti_chase": {
+      "extension_atr": 0.61,
+      "maximum_allowed_atr": 1.25,
+      "status": "PASSED"
+    },
+    "structure": {
+      "mode": "REVERSAL_CONFIRMED",
+      "break": {
+        "confirmed": true,
+        "level": 3685.5
+      }
+    },
+    "liquidity_sweep": {
+      "bullish_sweep": false,
+      "bearish_sweep": false,
+      "swept_low": null,
+      "swept_high": null,
+      "note": "رصد ذيل كاسر عاد وأغلق داخل البنية؛ إشارة مساعدة وليست إثباتاً لنية صانع السوق."
+    },
+    "quality_score": {
+      "score": 75,
+      "components": {
+        "توافق الاتجاهات": 20,
+        "زخم RSI": 10,
+        "عدم مطاردة السعر": 15,
+        "البنية السعرية": 15,
+        "المساحة إلى المستوى المقابل": 15,
+        "رصد سحب السيولة المتوافق": 0
+      },
+      "meaning": "درجة جودة فنية تقديرية من 100 وليست احتمال نجاح إحصائياً."
     }
-  }
+  },
+  "candle_time": "2026-11-30T10:45:00+00:00",
+  "updated_utc": "2026-11-30T11:05:44.519827+00:00",
+  "execution_mode": "SIGNALS_ONLY",
+  "notice": "إشارة تحليلية فقط ولا تفتح صفقة آلياً. GC=F سعر عقود COMEX استرشادي وقد يختلف عن XAUUSD لدى وسيطك؛ تحقق من السعر وإدارة المخاطر."
 }
