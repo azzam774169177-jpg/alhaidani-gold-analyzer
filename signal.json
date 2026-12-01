@@ -4,41 +4,46 @@
   "data_source": "GC=F - Yahoo Finance COMEX gold futures indicative quote (not broker feed)",
   "timeframe": "M15/H1/H4",
   "signal": "WAIT",
-  "reason": "تعارض أو عدم اكتمال توافق H1 وM15؛ لا توجد إشارة مؤكدة.",
+  "reason": "تم منع إشارة BUY: السعر ابتعد عن EMA20 بمقدار 1.52 ATR؛ لا نطارد الحركة.",
   "price": 0,
   "entry": null,
   "stop_loss": null,
   "take_profit_1": null,
   "take_profit_2": null,
   "take_profit_3": null,
-  "candle_time": "2026-12-01T04:15:00+00:00",
-  "updated_utc": "2026-12-01T04:43:23.938425+00:00",
+  "candle_time": "2026-12-01T06:45:00+00:00",
+  "updated_utc": "2026-12-01T07:00:16.857659+00:00",
   "execution_mode": "SIGNALS_ONLY",
   "notice": "لا يتم فتح صفقات آلياً. السعر استرشادي لعقود COMEX GC=F وليس سعراً تنفيذياً من وسيطك.",
   "timeframes": {
     "M15": {
-      "trend": "NEUTRAL",
-      "price": 3658.89990234375,
-      "ema20": 3646.6083233816835,
-      "ema50": 3651.216523053913,
-      "rsi14": 56.89329799267835,
-      "candle_time": "2026-12-01T04:15:00+00:00"
+      "trend": "BUY",
+      "price": 3670.199951171875,
+      "ema20": 3656.4510867248205,
+      "ema50": 3654.723111965774,
+      "rsi14": 62.10864899380512,
+      "candle_time": "2026-12-01T06:45:00+00:00"
     },
     "H1": {
-      "trend": "NEUTRAL",
-      "price": 3666.60009765625,
-      "ema20": 3654.597443162406,
-      "ema50": 3641.5260865342625,
-      "rsi14": 54.075662708282884,
-      "candle_time": "2026-12-01T04:00:00+00:00"
+      "trend": "BUY",
+      "price": 3670.199951171875,
+      "ema20": 3657.2622670163532,
+      "ema50": 3644.1521928605007,
+      "rsi14": 54.95816410501573,
+      "candle_time": "2026-12-01T07:00:00+00:00"
     },
     "H4": {
       "trend": "NEUTRAL",
       "price": 3666.60009765625,
-      "ema20": 3641.0125042355867,
-      "ema50": 3673.7566845510573,
-      "rsi14": 54.58878614591526,
+      "ema20": 3641.012504235583,
+      "ema50": 3673.7564221115726,
+      "rsi14": 54.58878615063924,
       "candle_time": "2026-12-01T04:00:00+00:00"
+    },
+    "anti_chase": {
+      "extension_atr": 1.52,
+      "maximum_allowed_atr": 1.25,
+      "status": "BLOCKED_OVEREXTENDED"
     }
   }
 }
