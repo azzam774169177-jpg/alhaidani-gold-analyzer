@@ -4,33 +4,33 @@
   "data_source": "GC=F - Yahoo Finance COMEX gold futures indicative quote (not broker feed)",
   "timeframe": "M15/H1/H4",
   "signal": "WAIT",
-  "reason": "تم منع إشارة BUY: السعر ابتعد عن EMA20 بمقدار 1.89 ATR؛ لا نطارد الحركة.",
+  "reason": "تم منع إشارة BUY: السعر ابتعد عن EMA20 بمقدار 2.54 ATR؛ لا نطارد الحركة.",
   "price": 0,
   "entry": null,
   "stop_loss": null,
   "take_profit_1": null,
   "take_profit_2": null,
   "take_profit_3": null,
-  "candle_time": "2026-12-01T09:15:00+00:00",
-  "updated_utc": "2026-12-01T09:42:33.206076+00:00",
+  "candle_time": "2026-12-01T11:30:00+00:00",
+  "updated_utc": "2026-12-01T11:55:51.932816+00:00",
   "execution_mode": "SIGNALS_ONLY",
   "notice": "لا يتم فتح صفقات آلياً. السعر استرشادي لعقود COMEX GC=F وليس سعراً تنفيذياً من وسيطك.",
   "timeframes": {
     "M15": {
       "trend": "BUY",
-      "price": 3683.5,
-      "ema20": 3668.6557138102166,
-      "ema50": 3661.4239762896204,
-      "rsi14": 65.29717152117567,
-      "candle_time": "2026-12-01T09:15:00+00:00"
+      "price": 3694.800048828125,
+      "ema20": 3677.849422528361,
+      "ema50": 3668.230975982336,
+      "rsi14": 67.56742689139318,
+      "candle_time": "2026-12-01T11:30:00+00:00"
     },
     "H1": {
       "trend": "BUY",
-      "price": 3674.699951171875,
-      "ema20": 3660.718543864327,
-      "ema50": 3646.6336577851625,
-      "rsi14": 56.06356606295831,
-      "candle_time": "2026-12-01T09:00:00+00:00"
+      "price": 3679.39990234375,
+      "ema20": 3663.716906450793,
+      "ema50": 3649.0176151653454,
+      "rsi14": 57.19829753301907,
+      "candle_time": "2026-12-01T11:00:00+00:00"
     },
     "H4": {
       "trend": "NEUTRAL",
@@ -41,7 +41,7 @@
       "candle_time": "2026-12-01T08:00:00+00:00"
     },
     "anti_chase": {
-      "extension_atr": 1.89,
+      "extension_atr": 2.54,
       "maximum_allowed_atr": 1.25,
       "status": "BLOCKED_OVEREXTENDED"
     }
