@@ -45,8 +45,11 @@ If the broker rejects the order, report the actual retcode/reason; do not claim 
 
 ## 3. Secure entry
 🎯 تأمين الدخول: 🔒💰
-Action: move the selected/latest eligible position's stop loss to its actual entry price.
-Reply: 🔒 تم نقل الاستوب إلى نقطة الدخول للصفقة [ticket] عند [price]. / ❌ لم يتم التأمين: [reason].
+🆔 رقم الصفقة: [number]
+Action: move only the identified AZZAM711 position's stop loss to its actual entry price. Never choose the latest arbitrary position.
+🎯 تأمين الدخول لجميع الصفقات: 🔒💰
+Action: move every eligible open AZZAM711 XAUUSD position's stop loss to its own actual entry price; do not close positions.
+Replies: 🔒 تم تأمين دخول الصفقة بنجاح ✅ 🆔 رقم الصفقة: [number]. / 🔒 تم تأمين الدخول لجميع الصفقات بنجاح ✅ عدد الصفقات: [count]. Report partial failures individually.
 
 ## 4. Stop-loss modification
 🛑 تعديل استوب الصفقة: [price]
@@ -97,17 +100,19 @@ For multi-target signal:
 🎯 الهدف الثالث: [price]
 🛑 الاستوب: [price]
 
-Execution policy:
-1. At TP1, close the configured first fraction, then move the remaining position's SL to the configured locked-profit level.
-2. At TP2, close the configured second fraction and protect the remaining position.
-3. At TP3, close the remaining volume.
-4. Record actual filled volumes and realized P/L. If partial close/SL modification fails, report the failure and never claim the full stage completed.
-The fractions and locked-profit offset must be explicit EA settings; do not guess them silently.
+Execution policy (user-approved trailing-stop profit protection; NO partial closes at TP1 or TP2):
+1. Open the full position volume with its initial stop loss and three target levels stored against the MT5 position identifier.
+2. At TP1, do not close any volume. Move the full position's stop loss to the TP1 price, then continue holding the full volume toward TP2.
+3. At TP2, do not close any volume. Move the full position's stop loss to the TP2 price, then continue holding the full volume toward TP3.
+4. At TP3, close the full remaining position and record the actual realized result.
+5. For BUY, the protective stop advances upward; for SELL, it advances downward. Never loosen a stop that has already advanced. Check broker stop/freeze levels and only report a stage after MT5 confirms the modification.
+6. If price reverses and hits the protected stop after TP1 or TP2, MT5 closes the position at that stop; record the actual exit and do not report TP3.
 
 Replies:
-🎯 تم تحقيق الهدف الأول. تم إغلاق [volume] وحجز [profit]. تم تأمين المتبقي عند [SL].
-🎯 تم تحقيق الهدف الثاني. تم إغلاق [volume] إضافية وحجز [profit].
-🏆 تم تحقيق الهدف الثالث. أُغلقت الكمية المتبقية. إجمالي المحقق: [profit].
+🎯 تم تحقيق الهدف الأول بنجاح. 🔒 تم نقل الاستوب إلى الهدف الأول، والصفقة مستمرة نحو الهدف الثاني. 🆔 رقم الصفقة: [number].
+🎯 تم تحقيق الهدف الثاني بنجاح. 🔒 تم نقل الاستوب إلى الهدف الثاني، والصفقة مستمرة نحو الهدف الثالث. 🆔 رقم الصفقة: [number].
+🏆 تم تحقيق الهدف الثالث بنجاح. تم إغلاق الصفقة بالكامل. 🆔 رقم الصفقة: [number].
+If the protected stop closes the position before TP3, report the actual protected-stop exit and the same trade number.
 
 ## 9. Copier controls
 ⏸ إيقاف استقبال أوامر التداول
