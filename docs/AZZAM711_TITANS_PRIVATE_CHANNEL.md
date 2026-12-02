@@ -143,3 +143,14 @@ TP1 lock-and-run is the TP1 behavior in section 8; it must not be treated as a s
 - Queue acknowledgement is not execution acknowledgement. MT5 must return a structured result for every command before the bot posts a success reply.
 - Direct entry TP/SL are calculated from the actual fill price using broker point size, not assumed decimal digits.
 - No live trading activation is included in this specification.
+
+## Telegram success notification gate (mandatory)
+- A queued command is NOT an opened trade. The bot may send an acknowledgement such as "📥 تم استلام أمر دخول بيع مباشر 🔴" and "🟡 جارٍ إرسال الأمر إلى MT5".
+- The only permitted activation reply is exactly:
+  `تم تفعيل الصفقة بنجاح ✅\n🆔 رقم الصفقة: [number]`
+- Send that activation reply as a Telegram reply to the original channel post only after the EA has confirmed a successful broker trade result AND a follow-up MT5 position query confirms the live position exists on the configured XAUUSD symbol and belongs to this bridge (magic/comment/correlation ID).
+- An accepted order, successful HTTP response, queue insertion, or order-send request alone MUST NOT trigger activation.
+- For pending orders, distinguish placement from activation: confirm placement as a pending order; issue the trade activation message and permanent trade number only when MT5 reports the pending order has actually become an open position.
+- On definitive failure, reply `❌ تعذّر تنفيذ الأمر على MT5.`; on timeout/unknown state, reply `⚠️ لم يصل تأكيد التنفيذ من MT5؛ لم يتم تأكيد فتح الصفقة.` Do not allocate a trade number until confirmed open.
+- Persist a monotonically increasing trade number and the MT5 position identifier/correlation ID atomically so retries/restarts cannot duplicate numbers or notifications. Deduplicate Telegram updates and bridge acknowledgements.
+- ACK payloads must carry the originating Telegram chat ID and message ID, command/correlation ID, final execution status, MT5 retcode, symbol, side, order/deal/position identifiers, and confirmed open volume. Validate the ACK against the outstanding command before replying.
