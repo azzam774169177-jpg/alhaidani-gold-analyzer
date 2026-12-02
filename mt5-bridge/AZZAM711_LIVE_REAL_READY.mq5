@@ -10,9 +10,9 @@
 #include <Trade/Trade.mqh>
 CTrade trade;
 
-input string BridgeBaseUrl = "https://alhaidani-gold-photo-bot-production.up.railway.app";
+input string BridgeBaseUrl = "http://127.0.0.1:8080";
 input string BridgeSecret = "";
-input long   RequiredAccountLogin = 0; // Set the NEW Weltrade real account login before attaching
+input long   RequiredAccountLogin = 28913560; // AZZAM711 authorized Weltrade real account
 input string RequiredServer = "Weltrade-Real";
 input string TradeSymbol = "XAUUSD";
 input double TradeVolume = 0.01;                // Editable lot size
