@@ -142,7 +142,8 @@ class Handler(BaseHTTPRequestHandler):
 
 def start_bridge_server():
     port = int(os.environ.get("PORT", "8080"))
-    server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
+    host = os.environ.get("BRIDGE_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    server = ThreadingHTTPServer((host, port), Handler)
     thread = threading.Thread(target=server.serve_forever, name="bridge-http", daemon=True)
     thread.start()
     print(f"AZZAM711 bridge API listening on port {port}; secret configured={bool(SECRET)}", flush=True)
