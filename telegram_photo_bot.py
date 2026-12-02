@@ -323,16 +323,31 @@ def handle_message(message: dict):
     if chat_type == "channel":
         if not CHANNEL_ID or str(chat.get("id")) != CHANNEL_ID:
             return
-        command = parse_titans_command((message.get("text") or message.get("caption") or "").strip())
+        command_text = (message.get("text") or message.get("caption") or "").strip()
+        command = parse_titans_command(command_text)
         if command:
+            reply_chat = int(chat.get("id"))
+            reply_message = int(message.get("message_id"))
             command["telegram_chat_id"] = str(chat.get("id"))
             command["telegram_message_id"] = message.get("message_id")
+            command["telegram_reply_chat_id"] = str(chat.get("id"))
+            command["telegram_reply_message_id"] = message.get("message_id")
             print("AZZAM711_TITANS_COMMAND_PARSED " + json.dumps(command, ensure_ascii=False), flush=True)
             try:
                 enqueue_command(command)
+                side_label = {"BUY": "شراء", "SELL": "بيع"}.get(command.get("side"), "")
+                action_label = {
+                    "OPEN_DIRECT": f"دخول {side_label} مباشر",
+                    "OPEN": f"صفقة {side_label} الذهب",
+                    "MOVE_SL_TO_ENTRY": "تأمين الدخول",
+                    "SET_SL_ALL": "تعديل استوب جميع الصفقات",
+                    "SET_TP_ALL": "تعديل هدف جميع الصفقات",
+                }.get(command.get("action"), "الأمر")
+                send(reply_chat, reply_message, f"📥 تم استلام أمر {action_label} وجارٍ إرساله إلى MT5.")
                 print("AZZAM711_TITANS_COMMAND_QUEUED", flush=True)
             except Exception as bridge_exc:
                 print(f"AZZAM711 bridge queue failed: {type(bridge_exc).__name__}: {bridge_exc}", flush=True)
+                send(reply_chat, reply_message, "❌ تعذّر قبول الأمر وإرساله إلى ناسخ MT5.")
         return
     if chat_type not in ("private", "group", "supergroup"):
         return
