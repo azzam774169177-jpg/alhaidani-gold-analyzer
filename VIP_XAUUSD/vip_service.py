@@ -1,0 +1,147 @@
+"""VIP XAUUSD: Telegram channel receiver + authenticated local MT5 command queue.
+Standard-library only. Run ONE instance per Telegram bot token.
+"""
+from __future__ import annotations
+import hashlib, hmac, json, os, re, sqlite3, threading, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+from urllib.error import URLError, HTTPError
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+def load_env():
+    p = os.path.join(ROOT, ".env")
+    if os.path.exists(p):
+        for line in open(p, encoding="utf-8"):
+            line=line.strip()
+            if not line or line.startswith("#") or "=" not in line: continue
+            k,v=line.split("=",1); os.environ.setdefault(k.strip(),v.strip().strip('"').strip("'"))
+load_env()
+TOKEN=os.getenv("TELEGRAM_BOT_TOKEN","").strip()
+CHANNEL_ID=os.getenv("TELEGRAM_CHANNEL_ID","-1001616457895").strip()
+SECRET=os.getenv("BRIDGE_SHARED_SECRET","").strip()
+PORT=int(os.getenv("BRIDGE_PORT","8080"))
+MAX_AGE=int(os.getenv("BRIDGE_MAX_SIGNAL_AGE","180"))
+DB=os.path.join(ROOT,"vip_queue.sqlite3")
+LOCK=threading.Lock()
+BASE=f"https://api.telegram.org/bot{TOKEN}/"
+
+def db():
+    c=sqlite3.connect(DB,timeout=20); c.row_factory=sqlite3.Row
+    c.execute("""CREATE TABLE IF NOT EXISTS commands(
+      id TEXT PRIMARY KEY, created REAL NOT NULL, payload TEXT NOT NULL, acked REAL)""")
+    c.commit(); return c
+
+def enqueue(command):
+    key=f'{command["telegram_chat_id"]}:{command["telegram_message_id"]}'
+    with LOCK:
+        c=db()
+        try:
+            c.execute("INSERT OR IGNORE INTO commands(id,created,payload) VALUES(?,?,?)",
+                      (key,time.time(),json.dumps(command,ensure_ascii=False)))
+            c.commit()
+        finally: c.close()
+
+def number_after(text, labels):
+    for label in labels:
+        m=re.search(rf"(?:{label})\s*[:：=@-]?\s*([0-9]+(?:[.,][0-9]+)?)",text,re.I)
+        if m: return float(m.group(1).replace(",","."))
+    return None
+
+def parse_signal(text):
+    t=(text or "").replace("٫",".").replace("٬","")
+    if not re.search(r"\bXAUUSD\b|ذهب|GOLD",t,re.I): return None
+    if re.search(r"\bBUY\b|شراء|\bLONG\b",t,re.I): side="BUY"
+    elif re.search(r"\bSELL\b|بيع|\bSHORT\b",t,re.I): side="SELL"
+    else: return None
+    entry=number_after(t,[r"ENTRY",r"دخول",r"منطقة الدخول"])
+    sl=number_after(t,[r"STOP\s*LOSS",r"\bSL\b",r"استوب",r"وقف الخسارة"])
+    tp=number_after(t,[r"TAKE\s*PROFIT",r"\bTP\b",r"الهدف",r"هدف"])
+    if not all(x is not None and x>0 for x in (entry,sl,tp)): return None
+    if side=="BUY" and not sl<entry<tp: return None
+    if side=="SELL" and not tp<entry<sl: return None
+    return {"action":"OPEN","symbol":"XAUUSD","side":side,"entry":entry,
+            "stop_loss":sl,"target":tp}
+
+def telegram_call(method, payload=None):
+    data=json.dumps(payload or {}).encode()
+    req=Request(BASE+method,data=data,headers={"Content-Type":"application/json"})
+    with urlopen(req,timeout=35) as r: return json.loads(r.read().decode())
+
+def handle_update(update):
+    post=update.get("channel_post") or update.get("edited_channel_post")
+    if not post: return
+    chat=str(post.get("chat",{}).get("id",""))
+    if chat!=CHANNEL_ID: return
+    msg_id=str(post.get("message_id",""))
+    parsed=parse_signal(post.get("text") or post.get("caption") or "")
+    if not parsed:
+        print(f"VIP: ignored unsupported/incomplete channel post {msg_id}",flush=True); return
+    parsed.update(telegram_chat_id=chat,telegram_message_id=msg_id)
+    enqueue(parsed)
+    print(f"VIP: queued {parsed['side']} XAUUSD message={msg_id}",flush=True)
+
+def telegram_worker():
+    if not TOKEN: raise RuntimeError("TELEGRAM_BOT_TOKEN is missing in .env")
+    offset=0
+    while True:
+        try:
+            result=telegram_call("getUpdates",{"offset":offset,"timeout":25,
+                 "allowed_updates":["channel_post","edited_channel_post"]})
+            if not result.get("ok"): raise RuntimeError("Telegram getUpdates failed")
+            for u in result.get("result",[]):
+                offset=max(offset,int(u["update_id"])+1)
+                handle_update(u)
+        except Exception as e:
+            print("VIP Telegram receiver error:",type(e).__name__,str(e)[:250],flush=True)
+            time.sleep(3)
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self,fmt,*args): print("VIP bridge:",fmt%args,flush=True)
+    def reply(self,status,obj):
+        b=json.dumps(obj,ensure_ascii=False).encode()
+        self.send_response(status); self.send_header("Content-Type","application/json; charset=utf-8")
+        self.send_header("Content-Length",str(len(b))); self.send_header("Cache-Control","no-store")
+        self.end_headers(); self.wfile.write(b)
+    def authorized(self):
+        got=self.headers.get("Authorization","")
+        return bool(SECRET) and hmac.compare_digest(got,"Bearer "+SECRET)
+    def do_GET(self):
+        path=urlparse(self.path).path
+        if path=="/health": return self.reply(200,{"ok":True,"service":"VIP XAUUSD"})
+        if path!="/bridge/next": return self.reply(404,{"error":"not_found"})
+        if not self.authorized(): return self.reply(401,{"error":"unauthorized"})
+        with LOCK:
+            c=db()
+            try:
+                now=time.time()
+                c.execute("UPDATE commands SET acked=? WHERE acked IS NULL AND created<?",(now,now-MAX_AGE))
+                row=c.execute("SELECT id,created,payload FROM commands WHERE acked IS NULL ORDER BY created LIMIT 1").fetchone()
+            finally: c.close()
+        if row is None: return self.reply(200,{"command":None})
+        return self.reply(200,{"id":row["id"],"created_at":row["created"],"command":json.loads(row["payload"])})
+    def do_POST(self):
+        if urlparse(self.path).path!="/bridge/ack": return self.reply(404,{"error":"not_found"})
+        if not self.authorized(): return self.reply(401,{"error":"unauthorized"})
+        try:
+            n=int(self.headers.get("Content-Length","0"))
+            if n<2 or n>4096: return self.reply(400,{"error":"invalid_body"})
+            body=json.loads(self.rfile.read(n).decode())
+            cid=str(body.get("id",""))
+            if not cid or len(cid)>256: return self.reply(400,{"error":"invalid_id"})
+            with LOCK:
+                c=db()
+                try: cur=c.execute("UPDATE commands SET acked=? WHERE id=? AND acked IS NULL",(time.time(),cid)); c.commit()
+                finally: c.close()
+            return self.reply(200,{"ok":True,"acknowledged":cur.rowcount==1})
+        except Exception: return self.reply(400,{"error":"invalid_json"})
+
+def main():
+    if not SECRET or SECRET=="CHANGE_TO_A_LONG_RANDOM_SECRET":
+        raise SystemExit("Set a private BRIDGE_SHARED_SECRET in VIP_XAUUSD/.env first.")
+    server=ThreadingHTTPServer(("127.0.0.1",PORT),Handler)
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    print(f"VIP XAUUSD bridge listening on 127.0.0.1:{PORT}",flush=True)
+    telegram_worker()
+
+if __name__=="__main__": main()
