@@ -12,7 +12,7 @@ CTrade trade;
 
 input string BridgeBaseUrl = "http://127.0.0.1:8080";
 input string BridgeSecret = "";
-input long   RequiredAccountLogin = 28913560; // AZZAM711 authorized Weltrade real account
+input long   RequiredAccountLogin = 28913565; // AZZAM711 authorized Weltrade real account
 input string RequiredServer = "Weltrade-Real";
 input string TradeSymbol = "XAUUSD";
 input double TradeVolume = 0.01;                // Editable lot size
