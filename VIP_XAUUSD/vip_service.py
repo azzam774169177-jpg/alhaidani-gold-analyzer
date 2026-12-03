@@ -15,7 +15,9 @@ def load_env():
         for line in open(p, encoding="utf-8"):
             line=line.strip()
             if not line or line.startswith("#") or "=" not in line: continue
-            k,v=line.split("=",1); os.environ.setdefault(k.strip(),v.strip().strip('"').strip("'"))
+            k,v=line.split("=",1)
+            # Values in this service's .env are authoritative on every start.
+            os.environ[k.strip()] = v.strip().strip('"').strip("'")
 load_env()
 TOKEN=os.getenv("TELEGRAM_BOT_TOKEN","").strip()
 CHANNEL_ID=os.getenv("TELEGRAM_CHANNEL_ID","-1001616457895").strip()
