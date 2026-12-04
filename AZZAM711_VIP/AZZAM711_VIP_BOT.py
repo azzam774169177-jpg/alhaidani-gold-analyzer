@@ -68,7 +68,7 @@ def enqueue(chat,text):
         reply(chat,"⚠️ اللوت خارج الحدود المسموحة (0.01 إلى 5)."); return
     payload={"action":action,"volume":volume if action in ("BUY","SELL") else 0,"chat_id":str(chat),"requested":t}
     with db() as c: c.execute("INSERT INTO commands(payload,created) VALUES(?,?)",(json.dumps(payload),time.time()))
-    reply(chat,"📥 تم استلام الأمر وإرساله إلى MT5. انتظر تأكيد التنفيذ الفعلي.")
+    # لا نرسل نجاحاً قبل تأكيد التنفيذ الفعلي من MT5.
 
 def telegram_loop():
     global offset
@@ -97,7 +97,9 @@ class Handler(BaseHTTPRequestHandler):
                 row=c.execute("SELECT id,payload FROM commands WHERE claimed=0 ORDER BY id LIMIT 1").fetchone()
                 if not row: return self.sendj({"ok":True,"command":None})
                 c.execute("UPDATE commands SET claimed=1 WHERE id=?",(row[0],))
-            return self.sendj({"ok":True,"id":row[0],"command":json.loads(row[1])})
+            payload=json.loads(row[1])
+            # Flatten fields because the current MQL5 receiver reads keys at the root.
+            return self.sendj({"ok":True,"id":row[0],**payload})
         return self.sendj({"ok":False,"error":"not_found"},404)
     def do_POST(self):
         if self.path!="/bridge/ack": return self.sendj({"ok":False},404)
