@@ -150,15 +150,15 @@ def enqueue(chat, text):
         action = "CLOSE_ALL"
 
     # Individual position management. Ticket numbers are MT5 position tickets.
-    m = re.fullmatch(r"(?:تعديل\\s+استوب\\s+الصفقة|تعديل\\s+وقف\\s+الصفقة)\\s+(\\d+)\\s+([0-9]+(?:[.,][0-9]+)?)", t)
+    m = re.fullmatch(r"(?:تعديل\s+استوب\s+الصفقة|تعديل\s+وقف\s+الصفقة)\s+(\d+)\s+([0-9]+(?:[.,][0-9]+)?)", t)
     if m:
         action, position_ticket, price = "MODIFY_SL", int(m.group(1)), float(m.group(2).replace(",", "."))
     else:
-        m = re.fullmatch(r"تعديل\\s+هدف\\s+الصفقة\\s+(\\d+)\\s+([0-9]+(?:[.,][0-9]+)?)", t)
+        m = re.fullmatch(r"تعديل\s+هدف\s+الصفقة\s+(\d+)\s+([0-9]+(?:[.,][0-9]+)?)", t)
         if m:
             action, position_ticket, price = "MODIFY_TP", int(m.group(1)), float(m.group(2).replace(",", "."))
         else:
-            m = re.fullmatch(r"إغلاق\\s+الصفقة\\s+(\\d+)", t)
+            m = re.fullmatch(r"إغلاق\s+الصفقة\s+(\d+)", t)
             if m:
                 action, position_ticket, price = "CLOSE_POSITION", int(m.group(1)), 0.0
 
