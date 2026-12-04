@@ -27,7 +27,13 @@ string JsonString(string s,string key)
 }
 double JsonNumber(string s,string key,double def)
 {
- string v=JsonString(s,key); if(v=="")return def; return StringToDouble(v);
+ string k="\"" + key + "\""; int p=StringFind(s,k); if(p<0)return def;
+ p=StringFind(s,":",p); if(p<0)return def; p++;
+ while(p<StringLen(s) && (StringGetCharacter(s,p)==' ' || StringGetCharacter(s,p)=='\\t')) p++;
+ int e=p;
+ while(e<StringLen(s) && StringGetCharacter(s,e)!=',' && StringGetCharacter(s,e)!='}' && StringGetCharacter(s,e)!='\\n' && StringGetCharacter(s,e)!='\\r') e++;
+ string v=StringSubstr(s,p,e-p); StringTrimLeft(v); StringTrimRight(v);
+ if(v=="")return def; return StringToDouble(v);
 }
 bool PostAck(string chat,bool ok,ulong ticket,string msg)
 {
