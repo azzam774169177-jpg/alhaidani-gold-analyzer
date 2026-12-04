@@ -172,7 +172,7 @@ def handle_update(update):
         print(f"VIP: ignored unsupported/incomplete channel post {msg_id}",flush=True); return
     parsed.update(telegram_chat_id=chat,telegram_message_id=msg_id)
     enqueue(parsed)
-    print(f"VIP: queued {parsed['side']} XAUUSD message={msg_id}",flush=True)
+    print(f"VIP: queued action={parsed.get('action')} message={msg_id}",flush=True)
 
 def telegram_worker():
     if not TOKEN: raise RuntimeError("TELEGRAM_BOT_TOKEN is missing in .env")
