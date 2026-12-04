@@ -2,7 +2,7 @@
 """AZZAM711_VIP Telegram-to-MT5 local queue bridge.
 Safe by default: MT5 EA must independently validate account and live-trading switch.
 """
-import os, json, time, sqlite3, threading, urllib.request, urllib.parse
+import os, json, time, sqlite3, threading, urllib.request, urllib.parse, re
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -149,6 +149,19 @@ def enqueue(chat, text):
     elif low in ("/closeall", "closeall", "اغلاق_الكل", "إغلاق_الكل", "إغلاق جميع الصفقات"):
         action = "CLOSE_ALL"
 
+    # Individual position management. Ticket numbers are MT5 position tickets.
+    m = re.fullmatch(r"(?:تعديل\\s+استوب\\s+الصفقة|تعديل\\s+وقف\\s+الصفقة)\\s+(\\d+)\\s+([0-9]+(?:[.,][0-9]+)?)", t)
+    if m:
+        action, position_ticket, price = "MODIFY_SL", int(m.group(1)), float(m.group(2).replace(",", "."))
+    else:
+        m = re.fullmatch(r"تعديل\\s+هدف\\s+الصفقة\\s+(\\d+)\\s+([0-9]+(?:[.,][0-9]+)?)", t)
+        if m:
+            action, position_ticket, price = "MODIFY_TP", int(m.group(1)), float(m.group(2).replace(",", "."))
+        else:
+            m = re.fullmatch(r"إغلاق\\s+الصفقة\\s+(\\d+)", t)
+            if m:
+                action, position_ticket, price = "CLOSE_POSITION", int(m.group(1)), 0.0
+
     if action in ("BUY", "SELL") and len(parts) > 1:
         try:
             volume = float(parts[1].replace(",", "."))
@@ -165,6 +178,8 @@ def enqueue(chat, text):
     payload = {
         "action": action,
         "volume": volume if action in ("BUY", "SELL") else 0,
+        "position_ticket": position_ticket if action in ("MODIFY_SL", "MODIFY_TP", "CLOSE_POSITION") else 0,
+        "price": price if action in ("MODIFY_SL", "MODIFY_TP") else 0,
         "chat_id": str(chat),
         "requested": t
     }
