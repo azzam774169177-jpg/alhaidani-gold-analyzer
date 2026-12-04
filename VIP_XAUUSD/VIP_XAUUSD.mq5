@@ -114,7 +114,7 @@ void ProcessQueue()
    string symbol=JsonString(cmd,"symbol");
    string side=JsonString(cmd,"side");
    if(symbol!=TradeSymbol || action!="OPEN" || (side!="BUY" && side!="SELL"))
-   {Print("VIP rejected unsupported command ",id);GlobalVariableSet(gv,TimeCurrent());HttpAck(id);return;}
+   {Print("VIP rejected unsupported command ",id);GlobalVariableSet(gv,TimeCurrent());HttpAck(id,"FAILED","تم رفض الأمر أو لم تكتمل بيانات الصفقة.");return;}
 
    if(!EnableLiveTrading)
    {Print("VIP live trading disabled; no order sent. Queue held.");return;}
@@ -127,7 +127,7 @@ void ProcessQueue()
    double entry=JsonNumber(cmd,"entry");
    double sl=JsonNumber(cmd,"stop_loss");
    double tp=JsonNumber(cmd,"target");
-   if(entry<=0 || sl<=0 || tp<=0) {Print("VIP rejected incomplete levels.");GlobalVariableSet(gv,TimeCurrent());HttpAck(id);return;}
+   if(entry<=0 || sl<=0 || tp<=0) {Print("VIP rejected incomplete levels.");GlobalVariableSet(gv,TimeCurrent());HttpAck(id,"FAILED","تم رفض الأمر أو لم تكتمل بيانات الصفقة.");return;}
 
    MqlTick tick;
    if(!SymbolInfoTick(TradeSymbol,tick)) return;
@@ -137,8 +137,8 @@ void ProcessQueue()
 
    int digits=(int)SymbolInfoInteger(TradeSymbol,SYMBOL_DIGITS);
    entry=NormalizeDouble(entry,digits); sl=NormalizeDouble(sl,digits); tp=NormalizeDouble(tp,digits);
-   if(side=="BUY" && !(sl<entry && entry<tp)) {Print("VIP invalid BUY levels.");GlobalVariableSet(gv,TimeCurrent());HttpAck(id);return;}
-   if(side=="SELL" && !(tp<entry && entry<sl)) {Print("VIP invalid SELL levels.");GlobalVariableSet(gv,TimeCurrent());HttpAck(id);return;}
+   if(side=="BUY" && !(sl<entry && entry<tp)) {Print("VIP invalid BUY levels.");GlobalVariableSet(gv,TimeCurrent());HttpAck(id,"FAILED","تم رفض الأمر أو لم تكتمل بيانات الصفقة.");return;}
+   if(side=="SELL" && !(tp<entry && entry<sl)) {Print("VIP invalid SELL levels.");GlobalVariableSet(gv,TimeCurrent());HttpAck(id,"FAILED","تم رفض الأمر أو لم تكتمل بيانات الصفقة.");return;}
 
    trade.SetExpertMagicNumber(MagicNumber);
    trade.SetDeviationInPoints(MaxDeviationPoints);
@@ -162,7 +162,7 @@ void ProcessQueue()
    {
       GlobalVariableSet(gv,TimeCurrent());
       Print("VIP order accepted ",side," entry=",entry," SL=",sl," TP=",tp," ticket=",trade.ResultOrder());
-      HttpAck(id);
+      HttpAck(id,"SUCCESS","تم قبول أمر الصفقة في MT5.");
    }
    else Print("VIP order failed retcode=",rc," ",trade.ResultRetcodeDescription());
 }
