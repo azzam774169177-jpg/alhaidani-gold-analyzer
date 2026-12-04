@@ -75,9 +75,9 @@ bool HttpGet(const string path,string &body)
    body=CharArrayToString(result,0,-1,CP_UTF8); return true;
 }
 
-bool HttpAck(const string id)
+bool HttpAck(const string id,const string status,const string message)
 {
-   string payload="{\"id\":\""+id+"\"}";
+   string payload="{\"id\":\""+id+"\",\"status\":\""+status+"\",\"message\":\""+message+"\"}";
    char data[],result[]; string headers_out;
    int n=StringToCharArray(payload,data,0,WHOLE_ARRAY,CP_UTF8);
    if(n>0) ArrayResize(data,n-1);
@@ -87,7 +87,6 @@ bool HttpAck(const string id)
    if(code!=200){Print("VIP ACK failed code=",code," err=",GetLastError());return false;}
    return true;
 }
-
 bool HasVipPosition()
 {
    for(int i=PositionsTotal()-1;i>=0;i--)
@@ -106,7 +105,7 @@ void ProcessQueue()
    string id=JsonString(body,"id");
    if(id=="") return;
    string gv="VIP_DONE_"+IntegerToString((long)StringToInteger(StringSubstr(id,StringFind(id,":")+1)));
-   if(GlobalVariableCheck(gv)){HttpAck(id);return;}
+   if(GlobalVariableCheck(gv)){HttpAck(id,"SUCCESS","تم قبول الأمر في MT5.");return;}
 
    int p=StringFind(body,"\"command\"");
    if(p<0){Print("VIP malformed queue response");return;}
