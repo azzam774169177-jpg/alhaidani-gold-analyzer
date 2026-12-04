@@ -62,14 +62,14 @@ void Poll()
    else {sl=NormalizeDouble(bid+DirectSLPoints*pt,digits);tp=NormalizeDouble(bid-DirectTPPoints*pt,digits);sent=trade.Sell(vol,TradeSymbol,0,sl,tp,"AZZAM711_VIP");}
    uint rc=trade.ResultRetcode();
    ok=sent && (rc==TRADE_RETCODE_DONE || rc==TRADE_RETCODE_DONE_PARTIAL);
-   if(ok){ticket=trade.ResultDeal();message="تم تأكيد التنفيذ من خادم التداول";} else message=trade.ResultRetcodeDescription();
+   if(ok){ticket=trade.ResultOrder(); if(ticket==0) ticket=trade.ResultDeal(); message="تم تأكيد التنفيذ من خادم التداول";} else message=trade.ResultRetcodeDescription();
   }
  }
  else if(action=="CLOSE_ALL")
  {
   if(!EnableLiveTrading) message="التداول الحقيقي معطل";
   else if(AccountInfoInteger(ACCOUNT_LOGIN)!=AllowedLogin || AccountInfoString(ACCOUNT_SERVER)!=AllowedServer) message="الحساب أو السيرفر غير مطابق";
-  else {ok=true; for(int i=PositionsTotal()-1;i>=0;i--){ulong t=PositionGetTicket(i); if(t>0 && PositionGetString(POSITION_SYMBOL)==TradeSymbol && PositionGetInteger(POSITION_MAGIC)==MagicNumber){if(!trade.PositionClose(t))ok=false;}} message=ok?"تم إغلاق صفقات AZZAM711_VIP":"تعذر إغلاق بعض الصفقات";}
+  else {int matched=0; ok=true; for(int i=PositionsTotal()-1;i>=0;i--){ulong t=PositionGetTicket(i); if(t>0 && PositionGetString(POSITION_SYMBOL)==TradeSymbol && PositionGetInteger(POSITION_MAGIC)==MagicNumber){matched++; if(!trade.PositionClose(t))ok=false;}} if(matched==0){ok=false;message="لا توجد صفقات مفتوحة."; } else message=ok?"تم إغلاق صفقات AZZAM711_VIP":"تعذر إغلاق بعض الصفقات";}
  }
  else message="الأمر غير مدعوم في EA الحالي";
  PostAck(chat,ok,ticket,message);
