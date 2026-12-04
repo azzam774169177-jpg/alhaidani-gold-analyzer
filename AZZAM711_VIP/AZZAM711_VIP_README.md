@@ -10,7 +10,7 @@ Standalone local Telegram-to-MT5 bridge. No Railway dependency.
 
 ## Fixed target configuration
 - Bot: @AZZAM711_TITANS_VIP_BOT
-- MT5 login: 28913560
+- MT5 login: 28913565
 - Server: Weltrade-Real
 - Symbol/timeframe: XAUUSD / M1
 - Default lot: 0.01
