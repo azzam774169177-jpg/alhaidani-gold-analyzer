@@ -31,7 +31,11 @@ BASE=f"https://api.telegram.org/bot{TOKEN}/"
 def db():
     c=sqlite3.connect(DB,timeout=20); c.row_factory=sqlite3.Row
     c.execute("""CREATE TABLE IF NOT EXISTS commands(
-      id TEXT PRIMARY KEY, created REAL NOT NULL, payload TEXT NOT NULL, acked REAL)""")
+      id TEXT PRIMARY KEY, created REAL NOT NULL, payload TEXT NOT NULL, acked REAL,
+      result_status TEXT, result_message TEXT)""")
+    cols={r["name"] for r in c.execute("PRAGMA table_info(commands)")}
+    if "result_status" not in cols: c.execute("ALTER TABLE commands ADD COLUMN result_status TEXT")
+    if "result_message" not in cols: c.execute("ALTER TABLE commands ADD COLUMN result_message TEXT")
     c.commit(); return c
 
 def enqueue(command):
@@ -69,6 +73,10 @@ def telegram_call(method, payload=None):
     data=json.dumps(payload or {}).encode()
     req=Request(BASE+method,data=data,headers={"Content-Type":"application/json"})
     with urlopen(req,timeout=35) as r: return json.loads(r.read().decode())
+
+def send_channel_message(message):
+    if not TOKEN or not CHANNEL_ID: return
+    telegram_call("sendMessage", {"chat_id": CHANNEL_ID, "text": message})
 
 def handle_update(update):
     post=update.get("channel_post") or update.get("edited_channel_post")
@@ -133,8 +141,16 @@ class Handler(BaseHTTPRequestHandler):
             if not cid or len(cid)>256: return self.reply(400,{"error":"invalid_id"})
             with LOCK:
                 c=db()
-                try: cur=c.execute("UPDATE commands SET acked=? WHERE id=? AND acked IS NULL",(time.time(),cid)); c.commit()
+                try:
+                    status=str(body.get("status","")).upper()
+                    message=str(body.get("message",""))[:800]
+                    cur=c.execute("UPDATE commands SET acked=?,result_status=?,result_message=? WHERE id=? AND acked IS NULL",
+                                  (time.time(),status,message,cid))
+                    c.commit()
                 finally: c.close()
+            if cur.rowcount==1 and status in ("SUCCESS","FAILED") and message:
+                try: send_channel_message(message)
+                except Exception as e: print("VIP Telegram ACK notification failed:",type(e).__name__,str(e)[:200],flush=True)
             return self.reply(200,{"ok":True,"acknowledged":cur.rowcount==1})
         except Exception: return self.reply(400,{"error":"invalid_json"})
 
