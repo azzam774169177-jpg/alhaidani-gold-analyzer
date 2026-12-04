@@ -38,3 +38,10 @@ Trading is OFF by default in the EA (\`EnableLiveTrading=false\`). Do not enable
 
 ## Important incomplete features
 This is an initial integration scaffold, NOT the complete production copier. It does not yet implement the requested pending-order controls, individual SL/TP edits, break-even/profit locking, three-target partial close and stepwise SL protection, daily limits, full reporting, or every Arabic command/response. Do not use for live trading. The direct order SL/TP point scaling must be confirmed against Weltrade's XAUUSD symbol specification before enabling trading. Validate all execution and acknowledgement paths on a demo account first.
+
+## Development branch update (2026-12-04)
+- Target account corrected to 28913565.
+- Telegram parser expanded to recognize the requested Arabic command families and queue structured commands.
+- Added per-position TP1/TP2 stop-protection manager source logic: it retains full volume and moves SL to TP1 then TP2; TP3 is intended as the full-close target.
+- IMPORTANT: this branch is still a development build, NOT a verified live-trading release. The current EA command dispatcher has not yet been completed for every queued action, and the TP manager requires signal-level metadata to be passed and persisted by the final execution path. Do not replace the running installation or enable live trading from this branch yet.
+- Required next work: finish the EA dispatcher for every action, persist TP1/TP2/TP3 metadata on actual position tickets, implement broker-valid pending orders and modifications, add idempotent ACK/recovery, then compile and run demo tests covering every command and TP stage.
