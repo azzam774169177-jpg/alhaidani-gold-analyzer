@@ -45,9 +45,26 @@ bool PostAck(string chat,bool ok,ulong ticket,string msg)
 }
 void Poll()
 {
+ static bool connectionLogged=false;
+ static datetime lastErrorLog=0;
  char result[],data[]; string headers;
+ ResetLastError();
  int code=WebRequest("GET",BaseURL+"/bridge/next","",4000,data,result,headers);
- if(code!=200)return;
+ if(code!=200)
+ {
+  datetime now=TimeLocal();
+  if(now-lastErrorLog>=10)
+  {
+   Print("AZZAM711_VIP bridge request failed. HTTP=",code," LastError=",GetLastError()," URL=",BaseURL);
+   lastErrorLog=now;
+  }
+  return;
+ }
+ if(!connectionLogged)
+ {
+  Print("AZZAM711_VIP connected to local bridge: ",BaseURL);
+  connectionLogged=true;
+ }
  string s=CharArrayToString(result,0,-1,CP_UTF8);
  if(StringFind(s,"\"command\":null")>=0)return;
  string action=JsonString(s,"action"),chat=JsonString(s,"chat_id");
