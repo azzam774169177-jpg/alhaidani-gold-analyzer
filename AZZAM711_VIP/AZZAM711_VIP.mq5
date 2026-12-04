@@ -65,6 +65,37 @@ void Poll()
    if(ok){ticket=trade.ResultOrder(); if(ticket==0) ticket=trade.ResultDeal(); message="تم تأكيد التنفيذ من خادم التداول";} else message=trade.ResultRetcodeDescription();
   }
  }
+ else if(action=="MODIFY_SL" || action=="MODIFY_TP" || action=="CLOSE_POSITION")
+ {
+  ulong target=(ulong)JsonNumber(s,"position_ticket",0);
+  double price=JsonNumber(s,"price",0);
+  if(!EnableLiveTrading) message="التداول الحقيقي معطل";
+  else if(AccountInfoInteger(ACCOUNT_LOGIN)!=AllowedLogin || AccountInfoString(ACCOUNT_SERVER)!=AllowedServer) message="الحساب أو السيرفر غير مطابق";
+  else if(target==0) message="رقم الصفقة غير صحيح";
+  else if(!PositionSelectByTicket(target)) message="لم يتم العثور على الصفقة المطلوبة";
+  else if(PositionGetString(POSITION_SYMBOL)!=TradeSymbol || PositionGetInteger(POSITION_MAGIC)!=MagicNumber) message="الصفقة لا تخص AZZAM711_VIP";
+  else
+  {
+   if(action=="CLOSE_POSITION")
+   {
+    ok=trade.PositionClose(target);
+    message=ok? "تم إرسال إغلاق الصفقة":trade.ResultRetcodeDescription();
+   }
+   else
+   {
+    double oldSL=PositionGetDouble(POSITION_SL),oldTP=PositionGetDouble(POSITION_TP);
+    if(price<=0) message="السعر الجديد غير صحيح";
+    else
+    {
+     double newSL=(action=="MODIFY_SL"?price:oldSL);
+     double newTP=(action=="MODIFY_TP"?price:oldTP);
+     ok=trade.PositionModify(target,newSL,newTP);
+     message=ok?"تم تعديل الصفقة في MT5":trade.ResultRetcodeDescription();
+    }
+   }
+   if(ok) ticket=target;
+  }
+ }
  else if(action=="CLOSE_ALL")
  {
   if(!EnableLiveTrading) message="التداول الحقيقي معطل";
