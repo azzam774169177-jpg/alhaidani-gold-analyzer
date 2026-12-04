@@ -55,100 +55,82 @@ def number_after(text, labels):
     return None
 
 def parse_command(text):
-    """Parse Arabic/English VIP channel commands into MT5 actions."""
+    """Parse the documented Arabic/English AZZAM711 TITANS command set."""
     t=(text or "").replace("٫",".").replace("٬","").strip()
-    low=t.lower()
     if not t: return None
 
     def has(*patterns):
         return any(re.search(p,t,re.I) for p in patterns)
+    def number(labels):
+        for label in labels:
+            m=re.search(r"(?:^|[\s،,])(?:"+label+r")\s*[:：=@-]?\s*([0-9]+(?:[.,][0-9]+)?)",t,re.I)
+            if m: return float(m.group(1).replace(",","."))
+        return None
     def ticket():
         m=re.search(r"(?:رقم\s*الصفقة|الصفقة|ticket|#)\s*[:：#-]?\s*(\d+)",t,re.I)
         return int(m.group(1)) if m else 0
-    def price(labels):
-        return number_after(t,labels)
+    all_trades=has(r"جميع\s*الصفقات",r"كل\s*الصفقات",r"جميع",r"\bALL\b")
 
-    # Copier controls / account queries
-    if has(r"إيقاف\s*(?:الناسخ|استقبال|التداول)",r"\bPAUSE\b"):
-        return {"action":"PAUSE"}
-    if has(r"استئناف\s*(?:الناسخ|استقبال|التداول)",r"\bRESUME\b"):
-        return {"action":"RESUME"}
-    if has(r"حالة\s*(?:الصفقات|التداول|الحساب)",r"الصفقات\s*المفتوحة",r"\bSTATUS\b"):
-        return {"action":"STATUS"}
-    if has(r"تقرير\s*(?:الصفقات|اليوم)",r"\bREPORT\b"):
-        return {"action":"REPORT"}
-    if has(r"رصيد\s*(?:الحساب)?",r"\bBALANCE\b"):
-        return {"action":"BALANCE"}
+    # Control and information requests
+    if has(r"إيقاف\s*(?:الناسخ|استقبال|التداول)",r"\bPAUSE\b"): return {"action":"PAUSE"}
+    if has(r"استئناف\s*(?:الناسخ|استقبال|التداول)",r"\bRESUME\b"): return {"action":"RESUME"}
+    if has(r"حالة\s*(?:الصفقات|التداول|الحساب)",r"الصفقات\s*المفتوحة",r"\bSTATUS\b"): return {"action":"STATUS"}
+    if has(r"تقرير\s*(?:الصفقات|اليوم)",r"\bREPORT\b"): return {"action":"REPORT"}
+    if has(r"رصيد\s*(?:الحساب)?",r"\bBALANCE\b"): return {"action":"BALANCE"}
 
-    # Bulk and single close commands
-    if has(r"إغلاق\s*(?:جميع|كل)\s*(?:الصفقات)?\s*(?:شراء|BUY)",r"\bCLOSE_ALL_BUY\b"):
-        return {"action":"CLOSE_ALL_BUY"}
-    if has(r"إغلاق\s*(?:جميع|كل)\s*(?:الصفقات)?\s*(?:بيع|SELL)",r"\bCLOSE_ALL_SELL\b"):
-        return {"action":"CLOSE_ALL_SELL"}
-    if has(r"إغلاق\s*(?:جميع|كل)\s*(?:الصفقات)?",r"\bCLOSE_ALL\b"):
-        return {"action":"CLOSE_ALL"}
+    # Closing and pending cancellation
+    if has(r"إغلاق\s*(?:جميع|كل)\s*(?:الصفقات)?\s*(?:شراء|BUY)",r"\bCLOSE_ALL_BUY\b"): return {"action":"CLOSE_ALL_BUY"}
+    if has(r"إغلاق\s*(?:جميع|كل)\s*(?:الصفقات)?\s*(?:بيع|SELL)",r"\bCLOSE_ALL_SELL\b"): return {"action":"CLOSE_ALL_SELL"}
+    if has(r"إغلاق\s*(?:جميع|كل)\s*(?:الصفقات)?",r"\bCLOSE_ALL\b"): return {"action":"CLOSE_ALL"}
     if has(r"إغلاق\s*(?:الصفقة|صفقة)",r"\bCLOSE\b"):
-        n=ticket()
-        return {"action":"CLOSE","ticket":n} if n else None
-
-    # Pending-order cancellation
-    if has(r"إلغاء\s*(?:جميع|كل)\s*(?:الأوامر|الصفقات)?\s*(?:المعلقة|المعلق)",r"\bCANCEL_ALL_PENDING\b"):
-        return {"action":"CANCEL_ALL_PENDING"}
+        n=ticket(); return {"action":"CLOSE","ticket":n} if n else None
+    if has(r"إلغاء\s*(?:جميع|كل)\s*(?:الأوامر|الصفقات)?\s*(?:المعلقة|المعلق)",r"\bCANCEL_ALL_PENDING\b"): return {"action":"CANCEL_ALL_PENDING"}
     if has(r"إلغاء\s*(?:الأمر|الصفقة)\s*المعلق",r"\bCANCEL_PENDING\b"):
-        n=ticket()
-        return {"action":"CANCEL_PENDING","ticket":n} if n else None
+        n=ticket(); return {"action":"CANCEL_PENDING","ticket":n} if n else None
 
-    # Modify SL / TP and lock profit
+    # Stop-loss / take-profit modifications
     if has(r"تعديل\s*(?:وقف\s*الخسارة|الاستوب)",r"\bSET_SL\b"):
-        p=price([r"وقف\s*الخسارة",r"الاستوب",r"\bSL\b"])
+        p=number([r"وقف\s*الخسارة",r"الاستوب",r"\bSL\b"])
         if p is None: return None
-        if has(r"جميع|كل\s*الصفقات"): return {"action":"SET_SL_ALL","stop_loss":p}
-        n=ticket()
-        return {"action":"SET_SL","ticket":n,"stop_loss":p} if n else None
+        if all_trades: return {"action":"SET_SL_ALL","stop_loss":p}
+        n=ticket(); return {"action":"SET_SL","ticket":n,"stop_loss":p} if n else None
     if has(r"تعديل\s*(?:الهدف|جني\s*الربح)",r"\bSET_TP\b"):
-        p=price([r"الهدف",r"جني\s*الربح",r"\bTP\b"])
+        p=number([r"الهدف",r"جني\s*الربح",r"\bTP\b"])
         if p is None: return None
-        if has(r"جميع|كل\s*الصفقات"): return {"action":"SET_TP_ALL","target":p}
-        n=ticket()
-        return {"action":"SET_TP","ticket":n,"target":p} if n else None
-    if has(r"تأمين\s*(?:الدخول|الصفقة)",r"نقل\s*الاستوب\s*(?:للدخول|إلى\s*الدخول)",r"\bMOVE_SL_TO_ENTRY\b"):
-        n=ticket()
-        return {"action":"LOCK_ENTRY_ALL"} if has(r"جميع|كل\s*الصفقات") else ({"action":"LOCK_ENTRY","ticket":n} if n else None)
+        if all_trades: return {"action":"SET_TP_ALL","target":p}
+        n=ticket(); return {"action":"SET_TP","ticket":n,"target":p} if n else None
+    if has(r"تأمين\s*(?:الدخول|الصفقة)",r"نقل\s*الاستوب\s*(?:للدخول|إلى\s*الدخول)",r"\bLOCK_ENTRY\b"):
+        if all_trades: return {"action":"LOCK_ENTRY_ALL"}
+        n=ticket(); return {"action":"LOCK_ENTRY","ticket":n} if n else None
     if has(r"حجز\s*(?:الأرباح|الربح)",r"تأمين\s*الأرباح",r"\bLOCK_PROFIT\b"):
-        p=price([r"إلى",r"عند",r"ربح"])
-        if has(r"جميع|كل\s*الصفقات"): return {"action":"LOCK_PROFIT_ALL","price":p or 0}
-        n=ticket()
-        return {"action":"LOCK_PROFIT","ticket":n,"price":p or 0} if n else None
+        p=number([r"إلى",r"عند",r"ربح"])
+        if all_trades: return {"action":"LOCK_PROFIT_ALL","price":p or 0}
+        n=ticket(); return {"action":"LOCK_PROFIT","ticket":n,"price":p or 0} if n else None
 
-    # New entries: direct market or pending/price-defined
-    if not has(r"\bXAUUSD\b|ذهب|GOLD",r"شراء|بيع|\bBUY\b|\bSELL\b"): return None
-    side="BUY" if has(r"\bBUY\b|شراء|\bLONG\b") else ("SELL" if has(r"\bSELL\b|بيع|\bSHORT\b") else "")
-    if not side: return None
-    if has(r"مباشر|فوري|سوق",r"\bMARKET\b|\bDIRECT\b"):
-        return {"action":"OPEN_DIRECT","symbol":"XAUUSD","side":side,
-                "direct_distance":10.0}
-    entry=price([r"ENTRY",r"الدخول",r"دخول",r"منطقة الدخول"])
-    sl=price([r"STOP\s*LOSS",r"\bSL\b",r"استوب",r"وقف الخسارة"])
-    tp1=price([r"TP\s*1",r"TP1",r"الهدف\s*الأول",r"هدف\s*1"])
-    tp2=price([r"TP\s*2",r"TP2",r"الهدف\s*الثاني",r"هدف\s*2"])
-    tp3=price([r"TP\s*3",r"TP3",r"الهدف\s*الثالث",r"هدف\s*3"])
-    if tp1 and tp2 and tp3 and entry and sl:
+    # New trade signals must explicitly identify gold AND a direction.
+    is_gold=has(r"\bXAUUSD\b",r"ذهب",r"\bGOLD\b")
+    is_buy=has(r"شراء",r"\bBUY\b",r"\bLONG\b")
+    is_sell=has(r"بيع",r"\bSELL\b",r"\bSHORT\b")
+    if not is_gold or is_buy==is_sell: return None
+    side="BUY" if is_buy else "SELL"
+    if has(r"مباشر",r"فوري",r"سوق",r"\bMARKET\b",r"\bDIRECT\b"):
+        return {"action":"OPEN_DIRECT","symbol":"XAUUSD","side":side,"direct_distance":10.0}
+
+    entry=number([r"ENTRY",r"الدخول",r"دخول",r"منطقة\s*الدخول"])
+    sl=number([r"STOP\s*LOSS",r"\bSL\b",r"استوب",r"وقف\s*الخسارة"])
+    tp1=number([r"TP\s*1",r"TP1",r"الهدف\s*الأول",r"هدف\s*1"])
+    tp2=number([r"TP\s*2",r"TP2",r"الهدف\s*الثاني",r"هدف\s*2"])
+    tp3=number([r"TP\s*3",r"TP3",r"الهدف\s*الثالث",r"هدف\s*3"])
+    if all(v is not None for v in (entry,sl,tp1,tp2,tp3)):
         valid=(sl<entry<tp1<tp2<tp3) if side=="BUY" else (tp3<tp2<tp1<entry<sl)
         if not valid: return None
-        return {"action":"OPEN_MULTI","symbol":"XAUUSD","side":side,
-                "entry":entry,"stop_loss":sl,"tp1":tp1,"tp2":tp2,"tp3":tp3}
-    tp=price([r"TAKE\s*PROFIT",r"\bTP\b",r"الهدف",r"هدف"])
-    if has(r"معلق",r"\bPENDING\b") and entry and sl and tp:
-        valid=(sl<entry<tp) if side=="BUY" else (tp<entry<sl)
-        if not valid: return None
-        return {"action":"OPEN_PENDING","symbol":"XAUUSD","side":side,
-                "entry":entry,"stop_loss":sl,"target":tp}
-    if entry and sl and tp:
-        valid=(sl<entry<tp) if side=="BUY" else (tp<entry<sl)
-        if not valid: return None
-        return {"action":"OPEN","symbol":"XAUUSD","side":side,
-                "entry":entry,"stop_loss":sl,"target":tp}
-    return None
+        return {"action":"OPEN_MULTI","symbol":"XAUUSD","side":side,"entry":entry,"stop_loss":sl,"tp1":tp1,"tp2":tp2,"tp3":tp3}
+    tp=number([r"TAKE\s*PROFIT",r"\bTP\b",r"الهدف",r"هدف"])
+    if entry is None or sl is None or tp is None: return None
+    valid=(sl<entry<tp) if side=="BUY" else (tp<entry<sl)
+    if not valid: return None
+    action="OPEN_PENDING" if has(r"معلق",r"\bPENDING\b") else "OPEN"
+    return {"action":action,"symbol":"XAUUSD","side":side,"entry":entry,"stop_loss":sl,"target":tp}
 
 def parse_signal(text):
     # Backward-compatible alias for older integrations.
