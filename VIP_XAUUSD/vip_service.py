@@ -50,7 +50,7 @@ def enqueue(command):
 
 def number_after(text, labels):
     for label in labels:
-        m=re.search(rf"(?:{label})\s*[:：=@-]?\s*([0-9]+(?:[.,][0-9]+)?)",text,re.I)
+        m=re.search(rf"(?:{label})(?:ك)?\s*[:：=@-]?\s*([0-9]+(?:[.,][0-9]+)?)",text,re.I)
         if m: return float(m.group(1).replace(",","."))
     return None
 
