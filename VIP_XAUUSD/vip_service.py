@@ -191,8 +191,7 @@ class Handler(BaseHTTPRequestHandler):
         with LOCK:
             c=db()
             try:
-                now=time.time()
-                c.execute("UPDATE commands SET acked=? WHERE acked IS NULL AND created<?",(now,now-MAX_AGE))
+                # Do not silently expire unconfirmed trading commands.
                 row=c.execute("SELECT id,created,payload FROM commands WHERE acked IS NULL ORDER BY created LIMIT 1").fetchone()
             finally: c.close()
         if row is None: return self.reply(200,{"command":None})
