@@ -1,10 +1,10 @@
 #property strict
-#property version "1.00"
-#property description "AZZAM711_VIP local Telegram receiver - safe starter"
+#property version "1.10"
+#property description "AZZAM711_VIP local Telegram receiver - V2 development baseline - live trading disabled"
 
 #include <Trade/Trade.mqh>
 CTrade trade;
-input long AllowedLogin=28913560;
+input long AllowedLogin=28913565;
 input string AllowedServer="Weltrade-Real";
 input string TradeSymbol="XAUUSD";
 input double FixedLot=0.01;
