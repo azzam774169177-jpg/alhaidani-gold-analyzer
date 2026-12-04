@@ -4,7 +4,7 @@
 
 #include <Trade/Trade.mqh>
 CTrade trade;
-input long AllowedLogin=28913560;
+input long AllowedLogin=28913565;
 input string AllowedServer="Weltrade-Real";
 input string TradeSymbol="XAUUSD";
 input double FixedLot=0.01;
