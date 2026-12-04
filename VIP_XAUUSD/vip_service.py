@@ -138,13 +138,15 @@ def parse_command(text):
         return {"action":"OPEN_MULTI","symbol":"XAUUSD","side":side,
                 "entry":entry,"stop_loss":sl,"tp1":tp1,"tp2":tp2,"tp3":tp3}
     tp=price([r"TAKE\s*PROFIT",r"\bTP\b",r"الهدف",r"هدف"])
+    if has(r"معلق",r"\bPENDING\b") and entry and sl and tp:
+        valid=(sl<entry<tp) if side=="BUY" else (tp<entry<sl)
+        if not valid: return None
+        return {"action":"OPEN_PENDING","symbol":"XAUUSD","side":side,
+                "entry":entry,"stop_loss":sl,"target":tp}
     if entry and sl and tp:
         valid=(sl<entry<tp) if side=="BUY" else (tp<entry<sl)
         if not valid: return None
         return {"action":"OPEN","symbol":"XAUUSD","side":side,
-                "entry":entry,"stop_loss":sl,"target":tp}
-    if has(r"معلق",r"\bPENDING\b") and entry and sl and tp:
-        return {"action":"OPEN_PENDING","symbol":"XAUUSD","side":side,
                 "entry":entry,"stop_loss":sl,"target":tp}
     return None
 
