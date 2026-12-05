@@ -66,10 +66,19 @@ bool TradeOK(bool sent)
 void Ack(string chat,bool ok,ulong ticket,string message)
 {
  string safe=JsonEscape(message);
- string body="{\"chat_id\":\""+chat+"\",\"success\":"+(ok?"true":"false")+",\"ticket\":"+IntegerToString((long)ticket)+",\"message\":\""+safe+"\"}";
- char data[],result[]; StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8); string headers="Content-Type: application/json\r\n";
- int code=WebRequest("POST",BaseURL+"/bridge/ack",headers,5000,data,result,headers);
- if(code<200 || code>=300)Print("AZZAM711_VIP ACK failed HTTP=",code," error=",GetLastError());
+ string body="{\"chat_id\":\""+JsonEscape(chat)+"\",\"success\":"+(ok?"true":"false")+",\"ticket\":"+IntegerToString((long)ticket)+",\"message\":\""+safe+"\"}";
+ char data[],result[];
+ int copied=StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8);
+ if(copied>0)ArrayResize(data,copied-1); // Exclude the terminating NUL byte from JSON.
+ string request_headers="Content-Type: application/json\r\n",response_headers="";
+ ResetLastError();
+ int code=WebRequest("POST",BaseURL+"/bridge/ack",request_headers,5000,data,result,response_headers);
+ int err=GetLastError();
+ if(code<200 || code>=300)
+ {
+  string response_text=CharArrayToString(result,0,-1,CP_UTF8);
+  Print("AZZAM711_VIP ACK failed HTTP=",code," error=",err," response=",response_text);
+ }
 }
 bool SelectOwned(ulong t)
 {
