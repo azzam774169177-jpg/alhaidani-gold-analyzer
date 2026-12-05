@@ -17,7 +17,6 @@ TOKEN=os.getenv("TELEGRAM_BOT_TOKEN","").strip()
 CHAT_ID=os.getenv("TELEGRAM_ALLOWED_CHAT_ID",os.getenv("TELEGRAM_CHAT_ID","")).strip()
 HOST="127.0.0.1"; PORT=int(os.getenv("BRIDGE_PORT","8080"))
 DB=ROOT/"azzam711_3vip.sqlite3"; offset=0
-LOCK=ROOT/".telegram_poll.lock"
 
 GUIDE="""🏆 AZZAM711_3VIP — PRIVATE CHANNEL COMMANDS
 
@@ -80,14 +79,6 @@ def is_paused():
 def set_paused(value):
     with db() as c:
         c.execute("INSERT INTO settings(key,value) VALUES('paused',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",('1' if value else '0',))
-
-def acquire_poll_lock():
-    try:
-        fd=os.open(str(LOCK),os.O_CREAT|os.O_EXCL|os.O_WRONLY)
-        os.write(fd,str(os.getpid()).encode()); os.close(fd); return True
-    except FileExistsError:
-        print("Telegram polling lock exists: another bot instance may be running. Stop duplicate instance first.",flush=True)
-        return False
 
 def tg(method,data=None):
     if not TOKEN: raise RuntimeError("TELEGRAM_BOT_TOKEN غير مضبوط في .env")
@@ -170,7 +161,6 @@ def enqueue(chat,text):
 
 def telegram_loop():
     global offset
-    if not acquire_poll_lock(): return
     while True:
         try:
             data=tg("getUpdates",{"timeout":20,"offset":offset})
