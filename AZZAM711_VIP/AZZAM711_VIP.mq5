@@ -81,7 +81,7 @@ void SetMultiLevels(ulong t,double a,double b,double c)
  if(a>0)GlobalVariableSet(GV("TP1",t),a);
  if(b>0)GlobalVariableSet(GV("TP2",t),b);
  if(c>0)GlobalVariableSet(GV("TP3",t),c);
- GlobalVariableSet(GV("S1",t),0); GlobalVariableSet(GV("S2",t),0);
+
 }
 void ManageTargets()
 {
