@@ -82,9 +82,9 @@ def nums(s):
 def parse_command(t):
     s=t.strip()
     # Remove decorative emoji and punctuation so formatted Arabic command labels work.
-    s=re.sub(r"[^\\w\\s./,-]", " ", s, flags=re.UNICODE)
+    s=re.sub(r"[^\w\s./,-]", " ", s, flags=re.UNICODE)
     s=s.replace(":", " ")
-    s=re.sub(r"\\s+", " ", s).strip()
+    s=re.sub(r"\s+", " ", s).strip()
     low=s.lower(); n=nums(s)
     def pack(action,**kw): return {"action":action,**kw}
     if low in ("/buy","شراء مباشر","دخول شراء مباشر","شراء مباشر xauusd"): return pack("BUY",volume=0.01,direct=True)
