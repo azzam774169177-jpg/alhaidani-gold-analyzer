@@ -24,6 +24,22 @@ string JStr(string s,string key)
  int e=StringFind(s,"\"",p); if(e<0)e=StringFind(s,",",p); if(e<0)e=StringFind(s,"}",p);
  if(e<0)return ""; return StringSubstr(s,p,e-p);
 }
+bool JBool(string s,string key)
+{
+ string k="\"" + key + "\""; int p=StringFind(s,k); if(p<0)return false;
+ p=StringFind(s,":",p); if(p<0)return false; p++;
+ while(p<StringLen(s) && (StringGetCharacter(s,p)==' ' || StringGetCharacter(s,p)=='\t'))p++;
+ return StringSubstr(s,p,4)=="true";
+}
+string JsonEscape(string v)
+{
+ StringReplace(v,"\\","\\\\");
+ StringReplace(v,"\"","\\\"");
+ StringReplace(v,"\r","\\r");
+ StringReplace(v,"\n","\\n");
+ StringReplace(v,"\t","\\t");
+ return v;
+}
 double JNum(string s,string key,double def=0)
 {
  string k="\"" + key + "\""; int p=StringFind(s,k); if(p<0)return def;
@@ -49,7 +65,7 @@ bool TradeOK(bool sent)
 }
 void Ack(string chat,bool ok,ulong ticket,string message)
 {
- string safe=message; StringReplace(safe,"\"","'");
+ string safe=JsonEscape(message);
  string body="{\"chat_id\":\""+chat+"\",\"success\":"+(ok?"true":"false")+",\"ticket\":"+IntegerToString((long)ticket)+",\"message\":\""+safe+"\"}";
  char data[],result[]; StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8); string headers="Content-Type: application/json\r\n";
  int code=WebRequest("POST",BaseURL+"/bridge/ack",headers,5000,data,result,headers);
@@ -165,7 +181,7 @@ void Poll()
   else
   {
    double ask=SymbolInfoDouble(TradeSymbol,SYMBOL_ASK),bid=SymbolInfoDouble(TradeSymbol,SYMBOL_BID),pt=SymbolInfoDouble(TradeSymbol,SYMBOL_POINT);
-   int dg=(int)SymbolInfoInteger(TradeSymbol,SYMBOL_DIGITS);bool direct=(JStr(s,"direct")=="true");
+   int dg=(int)SymbolInfoInteger(TradeSymbol,SYMBOL_DIGITS);bool direct=JBool(s,"direct");
    if(direct){sl=(action=="BUY"?ask-DirectSLPoints*pt:bid+DirectSLPoints*pt);tp=(action=="BUY"?ask+DirectTPPoints*pt:bid-DirectTPPoints*pt);}
    if(sl>0)sl=NormalizeDouble(sl,dg);if(tp>0)tp=NormalizeDouble(tp,dg);
    bool sent=(action=="BUY"?trade.Buy(vol,TradeSymbol,0,sl,(tp1>0?0:tp),"AZZAM711_VIP"):trade.Sell(vol,TradeSymbol,0,sl,(tp1>0?0:tp),"AZZAM711_VIP"));
