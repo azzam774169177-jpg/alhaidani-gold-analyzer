@@ -80,7 +80,12 @@ def nums(s):
     return [float(x.replace(",",".")) for x in re.findall(r"(?<![\w])\d+(?:[.,]\d+)?",s)]
 
 def parse_command(t):
-    s=t.strip(); low=s.lower(); n=nums(s)
+    s=t.strip()
+    # Remove decorative emoji and punctuation so formatted Arabic command labels work.
+    s=re.sub(r"[^\\w\\s./,-]", " ", s, flags=re.UNICODE)
+    s=s.replace(":", " ")
+    s=re.sub(r"\\s+", " ", s).strip()
+    low=s.lower(); n=nums(s)
     def pack(action,**kw): return {"action":action,**kw}
     if low in ("/buy","شراء مباشر","دخول شراء مباشر","شراء مباشر xauusd"): return pack("BUY",volume=0.01,direct=True)
     if low in ("/sell","بيع مباشر","دخول بيع مباشر","بيع مباشر xauusd"): return pack("SELL",volume=0.01,direct=True)
