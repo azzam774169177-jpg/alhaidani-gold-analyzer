@@ -165,7 +165,7 @@ void Poll()
   else
   {
    double ask=SymbolInfoDouble(TradeSymbol,SYMBOL_ASK),bid=SymbolInfoDouble(TradeSymbol,SYMBOL_BID),pt=SymbolInfoDouble(TradeSymbol,SYMBOL_POINT);
-   int dg=(int)SymbolInfoInteger(TradeSymbol,SYMBOL_DIGITS);bool direct=(StringFind(s,"\"direct\":true")>=0);
+   int dg=(int)SymbolInfoInteger(TradeSymbol,SYMBOL_DIGITS);bool direct=(JStr(s,"direct")=="true");
    if(direct){sl=(action=="BUY"?ask-DirectSLPoints*pt:bid+DirectSLPoints*pt);tp=(action=="BUY"?ask+DirectTPPoints*pt:bid-DirectTPPoints*pt);}
    if(sl>0)sl=NormalizeDouble(sl,dg);if(tp>0)tp=NormalizeDouble(tp,dg);
    bool sent=(action=="BUY"?trade.Buy(vol,TradeSymbol,0,sl,(tp1>0?0:tp),"AZZAM711_VIP"):trade.Sell(vol,TradeSymbol,0,sl,(tp1>0?0:tp),"AZZAM711_VIP"));
