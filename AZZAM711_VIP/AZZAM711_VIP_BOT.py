@@ -163,7 +163,8 @@ def telegram_loop():
         except Exception as e: print("Telegram polling:",e,flush=True); time.sleep(4)
 
 class Handler(BaseHTTPRequestHandler):
-    def log_message(self,*a): pass
+    def log_message(self,format,*args):
+        print("HTTP:", format % args, flush=True)
     def sendj(self,obj,code=200):
         b=json.dumps(obj,ensure_ascii=False).encode(); self.send_response(code); self.send_header("Content-Type","application/json; charset=utf-8"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
@@ -173,19 +174,32 @@ class Handler(BaseHTTPRequestHandler):
                 row=c.execute("SELECT id,payload FROM commands WHERE claimed=0 ORDER BY id LIMIT 1").fetchone()
                 if not row:return self.sendj({"ok":True,"command":None})
                 c.execute("UPDATE commands SET claimed=1 WHERE id=?",(row[0],))
-            return self.sendj({"ok":True,"id":row[0],"command":json.loads(row[1])})
+            payload=json.loads(row[1])
+            # Keep nested command and mirror its fields at root for the MT5 EA.
+            return self.sendj({"ok":True,"id":row[0],"command":payload,**payload})
         return self.sendj({"ok":False,"error":"not_found"},404)
     def do_POST(self):
         if self.path!="/bridge/ack":return self.sendj({"ok":False},404)
-        try:data=json.loads(self.rfile.read(int(self.headers.get("Content-Length","0"))))
-        except Exception:return self.sendj({"ok":False,"error":"bad_json"},400)
+        print("ACK: POST /bridge/ack received",flush=True)
+        try:
+            length=int(self.headers.get("Content-Length","0"))
+            if length<=0 or length>65536:return self.sendj({"ok":False,"error":"invalid_length"},400)
+            data=json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(data,dict):raise ValueError("JSON body must be an object")
+        except Exception as e:
+            print("ACK: invalid request body:",str(e),flush=True)
+            return self.sendj({"ok":False,"error":"bad_json"},400)
         chat=str(data.get("chat_id","")); ok=bool(data.get("success")); msg=str(data.get("message",""))
         with db() as c:c.execute("INSERT INTO acks(chat_id,text,created) VALUES(?,?,?)",(chat,msg,time.time()))
+        print("ACK: saved successfully; Telegram reply requested="+("yes" if bool(chat) else "no"),flush=True)
         if chat:
             try:reply(chat,msg if msg else ("✅ تم تنفيذ الأمر وتأكيده من MT5." if ok else "❌ لم يتم تأكيد تنفيذ الأمر من المنصة."))
             except Exception as e:print("ACK send error:",e,flush=True)
-        return self.sendj({"ok":True})
+        return self.sendj({"ok":True,"ack_saved":True})
 def main():
-    db().close(); print(f"AZZAM711_VIP bridge listening on http://{HOST}:{PORT}",flush=True)
-    threading.Thread(target=telegram_loop,daemon=True).start(); ThreadingHTTPServer((HOST,PORT),Handler).serve_forever()
+    db().close()
+    server=ThreadingHTTPServer((HOST,PORT),Handler)
+    print(f"AZZAM711_VIP bridge listening on http://{HOST}:{PORT}",flush=True)
+    threading.Thread(target=telegram_loop,daemon=True).start()
+    server.serve_forever()
 if __name__=="__main__":main()
