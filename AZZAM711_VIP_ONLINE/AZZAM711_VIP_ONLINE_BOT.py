@@ -15,8 +15,14 @@ def load_env():
 load_env()
 TOKEN=os.getenv("TELEGRAM_BOT_TOKEN","").strip()
 CHAT_ID=os.getenv("TELEGRAM_ALLOWED_CHAT_ID",os.getenv("TELEGRAM_CHAT_ID","")).strip()
-HOST=os.getenv("BRIDGE_HOST","0.0.0.0"); PORT=int(os.getenv("BRIDGE_PORT","8080")); API_KEY=os.getenv("BRIDGE_API_KEY","").strip()
-DB=ROOT/"azzam_711_vip.sqlite3"; offset=0
+HOST=os.getenv("BRIDGE_HOST","0.0.0.0")
+# Render injects PORT; BRIDGE_PORT remains the fallback for VPS/local installs.
+PORT=int(os.getenv("PORT",os.getenv("BRIDGE_PORT","8080")))
+API_KEY=os.getenv("BRIDGE_API_KEY","").strip()
+# Render persistent disk is mounted at /var/data. Local/VPS installs keep the DB beside this file.
+DATA_DIR=Path(os.getenv("DATA_DIR",str(ROOT)))
+DATA_DIR.mkdir(parents=True,exist_ok=True)
+DB=DATA_DIR/"azzam_711_vip.sqlite3"; offset=0
 
 GUIDE="""🏆 AZZAM_711_VIP — PRIVATE CHANNEL COMMANDS
 
