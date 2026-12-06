@@ -71,7 +71,7 @@ void Ack(string chat,bool ok,ulong ticket,long command_id,string message)
  char data[],result[];
  int copied=StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8);
  if(copied>0)ArrayResize(data,copied-1); // Exclude the terminating NUL byte from JSON.
- string request_headers="Content-Type: application/json\r\n",response_headers="";
+ string request_headers="Content-Type: application/json\r\nX-API-Key: "+BridgeApiKey+"\r\n",response_headers="";
  ResetLastError();
  int code=WebRequest("POST",BaseURL+"/bridge/ack",request_headers,5000,data,result,response_headers);
  int err=GetLastError();
@@ -160,7 +160,8 @@ bool ModifyMany(bool slmode,double price,int direction=0)
 void Poll()
 {
  char result[],data[]; string headers; ResetLastError();
- string request_headers="X-API-Key: "+BridgeApiKey+"\\r\\n";\n int code=WebRequest("GET",BaseURL+"/bridge/next",request_headers,4000,data,result,headers);
+ string request_headers="X-API-Key: "+BridgeApiKey+"\r\n";
+ int code=WebRequest("GET",BaseURL+"/bridge/next",request_headers,4000,data,result,headers);
  if(code!=200){static datetime last=0;if(TimeLocal()-last>=10){Print("AZZAM_711_VIP bridge request failed HTTP=",code," LastError=",GetLastError());last=TimeLocal();}return;}
  if(!IsConnected){Print("AZZAM711 VIP ONLINE connected to HTTPS bridge: ",BaseURL);IsConnected=true;}
  string s=CharArrayToString(result,0,-1,CP_UTF8);
