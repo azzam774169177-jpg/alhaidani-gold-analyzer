@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: azzam711-vip-online
+    runtime: python
+    plan: starter
+    region: oregon
+    rootDir: AZZAM711_VIP_ONLINE
+    buildCommand: python -m py_compile AZZAM711_VIP_ONLINE_BOT.py
+    startCommand: python AZZAM711_VIP_ONLINE_BOT.py
+    disk:
+      name: azzam711-vip-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_ALLOWED_CHAT_ID
+        value: "-1001616457895"
+      - key: BRIDGE_HOST
+        value: "0.0.0.0"
+      - key: DATA_DIR
+        value: "/var/data"
+      - key: BRIDGE_API_KEY
+        sync: false
