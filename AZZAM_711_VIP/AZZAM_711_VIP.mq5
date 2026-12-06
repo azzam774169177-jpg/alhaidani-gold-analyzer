@@ -66,7 +66,7 @@ bool TradeOK(bool sent)
 void Ack(string chat,bool ok,ulong ticket,long command_id,string message)
 {
  string safe=JsonEscape(message);
- string body="{\"chat_id\":\""+JsonEscape(chat)+"\",\"success\":"+(ok?"true":"false")+",\"ticket\":"+IntegerToString((long)ticket)+",\"message\":\""+safe+"\"}";
+ string body="{\"chat_id\":\""+JsonEscape(chat)+"\",\"success\":"+(ok?"true":"false")+",\"ticket\":"+IntegerToString((long)ticket)+",\"command_id\":"+IntegerToString(command_id)+",\"message\":\""+safe+"\"}";
  char data[],result[];
  int copied=StringToCharArray(body,data,0,WHOLE_ARRAY,CP_UTF8);
  if(copied>0)ArrayResize(data,copied-1); // Exclude the terminating NUL byte from JSON.
@@ -169,6 +169,8 @@ void Poll()
  double tp1=JNum(s,"tp1",0),tp2=JNum(s,"tp2",0),tp3=JNum(s,"tp3",0);
  ulong target=(ulong)JNum(s,"position_ticket",0);
  long command_id=(long)JNum(s,"command_id",JNum(s,"id",0));
+ if(command_id>0 && GlobalVariableCheck("A711_CMD_"+IntegerToString(command_id))) { Ack(chat,false,0,command_id,"⚠️ تم استلام هذا الأمر سابقاً؛ منع الناسخ تكرار تنفيذه."); return; }
+ if(command_id>0) GlobalVariableSet("A711_CMD_"+IntegerToString(command_id),(double)TimeCurrent());
  trade.SetExpertMagicNumber(MagicNumber);trade.SetDeviationInPoints(MaxDeviationPoints);
  if(action=="STATUS")
  {
