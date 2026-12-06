@@ -1,0 +1,6 @@
+# Replace the hostname with a domain whose DNS A record points to this VPS public IP.
+# Caddy obtains and renews the HTTPS certificate automatically.
+bridge.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+}
