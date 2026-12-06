@@ -1,4 +1,18 @@
-# AZZAM711 VIP ONLINE — new external-HTTPS edition
+# AZZAM711 VIP ONLINE — Render / external HTTPS edition
+
+## Render deployment (recommended for this branch)
+The repository root contains `render.yaml`. In Render choose **New + → Blueprint**, connect this repository, and select branch `azzam711-vip-online`. Render reads the Blueprint and configures the service with:
+- Root Directory: `AZZAM711_VIP_ONLINE`
+- Build Command: `python -m py_compile AZZAM711_VIP_ONLINE_BOT.py`
+- Start Command: `python AZZAM711_VIP_ONLINE_BOT.py`
+- Persistent disk mounted at `/var/data` for the SQLite command queue.
+- Render's injected `PORT` and public HTTPS endpoint.
+
+When prompted, set the secret environment variables `TELEGRAM_BOT_TOKEN` and `BRIDGE_API_KEY`. Set `BRIDGE_API_KEY` to a new random secret of at least 32 characters; use the exact same value in the MT5 EA input. The Blueprint sets `TELEGRAM_ALLOWED_CHAT_ID=-1001616457895`, `BRIDGE_HOST=0.0.0.0`, and `DATA_DIR=/var/data`. Do not put secrets in GitHub or send them in chat.
+
+After the service is deployed, open its Render-provided HTTPS URL and verify `/health` returns `ok=true`. In MT5 set the EA `BaseURL` to that exact HTTPS service URL (without a trailing slash), and allow that domain under MT5 Options → Expert Advisors → WebRequest. Keep `EnableLiveTrading=false` for connection testing; use a non-trading STATUS request first. The persistent disk requires a paid Render service plan.
+
+## Windows VPS / Caddy deployment
 
 This is a separate deployment folder/branch. The MT5 Expert Advisor no longer uses 127.0.0.1:8080 as its endpoint. It polls a public HTTPS hostname; Caddy terminates TLS and forwards traffic privately to the Python queue on the same VPS.
 
