@@ -54,7 +54,7 @@ GUIDE="""🏆 AZZAM_711_VIP — PRIVATE CHANNEL COMMANDS
 الهدف الأول [رقم الصفقة] [السعر]
 الهدف الثاني [رقم الصفقة] [السعر]
 الهدف الثالث [رقم الصفقة] [السعر]
-الآلية: TP1/TP2 نقل الاستوب فقط مع استمرار كامل الحجم؛ TP3 إغلاق كامل الكمية.
+الآلية المعتمدة: عند TP1 يُنقل الاستوب إلى TP1 وتستمر الصفقة بكامل اللوت. عند TP2 يُنقل الاستوب إلى TP2 وتستمر الصفقة بكامل اللوت. لا يوجد إغلاق جزئي عند TP1 أو TP2. عند TP3 تُغلق الكمية المتبقية بالكامل.
 
 التحكم: /pause | /resume
 استعلام: /status | /report | رصيد الحساب
@@ -101,8 +101,8 @@ def parse_command(t):
     s=re.sub(r"\s+", " ", s).strip()
     low=s.lower(); n=nums(s)
     def pack(action,**kw): return {"action":action,**kw}
-    if low in ("/buy","شراء مباشر","دخول شراء مباشر","شراء مباشر xauusd"): return pack("BUY",volume=0.01,direct=True)
-    if low in ("/sell","بيع مباشر","دخول بيع مباشر","بيع مباشر xauusd"): return pack("SELL",volume=0.01,direct=True)
+    if low in ("/buy","شراء مباشر","دخول شراء مباشر","شراء مباشر xauusd","دخول شراء مباشر xauusd"): return pack("BUY",volume=0.01,direct=True)
+    if low in ("/sell","بيع مباشر","دخول بيع مباشر","بيع مباشر xauusd","دخول بيع مباشر xauusd"): return pack("SELL",volume=0.01,direct=True)
     if low.startswith("/buy ") or low.startswith("شراء مباشر "):
         return pack("BUY",volume=n[0] if n else 0.01,direct=True)
     if low.startswith("/sell ") or low.startswith("بيع مباشر "):
